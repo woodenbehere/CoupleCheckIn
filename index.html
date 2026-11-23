@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Couples Check-In</title>
+<meta name="description" content="A 10–15 minute daily check-in for couples, with a calendar to look back on past days.">
+<meta name="theme-color" content="#7a3b52">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Check-In">
+<style>
+  :root {
+    --plum: #7a3b52;
+    --plum-dark: #5e2c3f;
+    --plum-soft: #f3e7ec;
+    --ink: #222;
+    --muted: #666;
+    --line: #ddd;
+    --bg: #faf7f5;
+    --card: #fff;
+    --done: #3f7d58;
+    --done-soft: #dcefe3;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.45;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+  header.top {
+    background: var(--plum);
+    color: #fff;
+    padding: calc(14px + env(safe-area-inset-top)) 18px 14px;
+    position: sticky; top: 0; z-index: 5;
+  }
+  header.top h1 { font-size: 1.2rem; margin: 0; font-weight: 700; letter-spacing: .2px; }
+  header.top .sub { font-size: .85rem; opacity: .85; margin-top: 2px; }
+  main { max-width: 680px; margin: 0 auto; padding: 14px 14px 24px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  }
+  .step-title { font-weight: 700; font-size: 1.02rem; margin: 0 0 2px; }
+  .step-title .min { font-weight: 400; color: var(--muted); font-size: .9rem; }
+  .hint { color: var(--muted); font-size: .88rem; font-style: italic; margin: 0 0 10px; }
+  label.who {
+    display: block; font-weight: 700; color: var(--plum);
+    font-size: .85rem; margin: 10px 0 4px;
+  }
+  textarea, input[type=text] {
+    width: 100%; font: inherit; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; background: #fff; resize: vertical;
+  }
+  textarea { min-height: 52px; }
+  textarea:focus, input[type=text]:focus { outline: 2px solid var(--plum-soft); border-color: var(--plum); }
+
+  .date-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .date-bar .date-label { font-weight: 700; font-size: 1.05rem; text-align: center; flex: 1; }
+  .date-bar .date-label small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; }
+  .icon-btn {
+    border: none; background: var(--card); color: var(--plum);
+    width: 42px; height: 42px; border-radius: 50%; font-size: 1.3rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08); cursor: pointer;
+  }
+  .icon-btn:disabled { opacity: .35; cursor: default; }
+
+  .rules { background: var(--plum-soft); border-radius: var(--radius); padding: 12px 14px; font-size: .9rem; margin-bottom: 12px; }
+  .rules b { color: var(--plum-dark); }
+
+  .settle { display: flex; align-items: center; gap: 12px; }
+  .settle p { margin: 0; }
+
+  .rating-row { margin-bottom: 6px; }
+  .rating-row .rlabel { font-size: .85rem; color: var(--muted); margin: 6px 0 4px; }
+  .pills { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+  .pills button {
+    border: 1px solid var(--line); background: #fff; border-radius: 8px;
+    padding: 8px 0; font: inherit; font-size: .9rem; cursor: pointer; color: var(--ink);
+  }
+  .pills button.on { background: var(--plum); color: #fff; border-color: var(--plum); }
+
+  .check {
+    display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none;
+    font-weight: 600;
+  }
+  .check input { width: 22px; height: 22px; accent-color: var(--plum); }
+
+  .done-card { border: 2px solid transparent; }
+  .done-card.complete { border-color: var(--done); background: var(--done-soft); }
+  .saved { font-size: .8rem; color: var(--muted); text-align: center; margin-top: 4px; min-height: 1.2em; }
+
+  /* Calendar */
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .cal-head h2 { margin: 0; font-size: 1.1rem; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .cal-dow { text-align: center; font-size: .75rem; color: var(--muted); font-weight: 600; padding-bottom: 2px; }
+  .cal-day {
+    aspect-ratio: 1 / 1; border: none; border-radius: 10px; background: var(--card);
+    font: inherit; font-size: .95rem; cursor: pointer; position: relative;
+    box-shadow: 0 1px 2px rgba(0,0,0,.05); color: var(--ink);
+  }
+  .cal-day.blank { background: transparent; box-shadow: none; cursor: default; }
+  .cal-day.future { color: #bbb; cursor: default; }
+  .cal-day.partial { background: var(--plum-soft); }
+  .cal-day.complete { background: var(--done); color: #fff; font-weight: 700; }
+  .cal-day.today { outline: 2px solid var(--plum); outline-offset: -2px; }
+  .cal-day.selected { box-shadow: 0 0 0 3px var(--plum-dark); }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); margin-top: 12px; }
+  .legend span::before {
+    content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px;
+    vertical-align: -2px; margin-right: 5px; background: var(--c);
+  }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .stat { background: var(--card); border-radius: var(--radius); padding: 12px 6px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .stat .num { font-size: 1.6rem; font-weight: 800; color: var(--plum); line-height: 1.1; }
+  .stat .lbl { font-size: .75rem; color: var(--muted); }
+
+  .review h3 { margin: 14px 0 4px; font-size: .95rem; }
+  .review h3:first-child { margin-top: 0; }
+  .review .ans { margin: 2px 0; font-size: .92rem; }
+  .review .ans b { color: var(--plum); }
+  .review .empty { color: #aaa; font-style: italic; }
+
+  .btn {
+    display: inline-block; border: none; border-radius: 10px; padding: 11px 16px;
+    font: inherit; font-weight: 600; cursor: pointer; background: var(--plum); color: #fff;
+  }
+  .btn.ghost { background: #fff; color: var(--plum); border: 1px solid var(--plum); }
+  .btn.danger { background: #fff; color: #a33; border: 1px solid #a33; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+  nav.tabs {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 10;
+    display: flex; background: #fff; border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav.tabs button {
+    flex: 1; border: none; background: none; padding: 10px 0 12px; font: inherit;
+    font-size: .78rem; color: var(--muted); cursor: pointer;
+  }
+  nav.tabs button .ic { display: block; font-size: 1.3rem; line-height: 1.2; }
+  nav.tabs button.on { color: var(--plum); font-weight: 700; }
+
+  footer.app-foot { text-align: center; font-size: .8rem; color: var(--muted); padding: 18px 10px 6px; }
+  footer.app-foot a { color: var(--plum); text-decoration: none; font-weight: 600; }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    background: #333; color: #fff; padding: 9px 16px; border-radius: 20px; font-size: .88rem;
+    opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 20;
+  }
+  .toast.show { opacity: .95; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Daily Couples Check-In</h1>
+  <div class="sub">10–15 minutes together, phones down, face to face</div>
+</header>
+
+<main>
+  <!-- CHECK-IN VIEW -->
+  <section id="view-checkin" class="view active">
+    <div class="date-bar">
+      <button class="icon-btn" id="prevDay" aria-label="Previous day">‹</button>
+      <div class="date-label" id="dateLabel"></div>
+      <button class="icon-btn" id="nextDay" aria-label="Next day">›</button>
+    </div>
+
+    <div class="rules">
+      <b>Ground rules:</b> Listen first and say back what you heard; no fixing unless asked.
+      Use “I” statements, not “you always.” Either of you can say “pause.”
+      Showing up daily matters more than going deep.
+    </div>
+
+    <div class="card">
+      <p class="step-title">1. Settle in <span class="min">(1 min)</span></p>
+      <div class="settle">
+        <label class="check"><input type="checkbox" data-field="settled"> Phones away, facing each other, one breath together</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="step-title">2. Appreciation <span class="min">(2 min)</span></p>
+      <p class="hint">One specific thing I appreciated about you today.</p>
+      <label class="who">Him</label><textarea data-field="appreciation.him" rows="2"></textarea>
+      <label class="who">Her</label><textarea data-field="appreciation.her" rows="2"></textarea>
+    </div>
+
+    <div class="card">
+      <p class="step-title">3. Temperature <span class="min">(2 min)</span></p>
+      <p class="hint">Rate 1–10. Just share the numbers — no fixing.</p>
+      <div id="ratings"></div>
+    </div>
+
+    <div class="card">
+      <p class="step-title">4. Highs and lows <span class="min">(3–4 min)</span></p>
+      <p class="hint">My high today, and my low or stress. Listener reflects back what they heard.</p>
+      <label class="who">Him — high</label><textarea data-field="high.him" rows="2"></textarea>
+      <label class="who">Him — low</label><textarea data-field="low.him" rows="2"></textarea>
+      <label class="who">Her — high</label><textarea data-field="high.her" rows="2"></textarea>
+      <label class="who">Her — low</label><textarea data-field="low.her" rows="2"></textarea>
+    </div>
+
+    <div class="card">
+      <p class="step-title">5. One small need <span class="min">(2 min)</span></p>
+      <p class="hint">One thing that would help me tomorrow is…</p>
+      <label class="who">Him</label><textarea data-field="need.him" rows="2"></textarea>
+      <label class="who">Her</label><textarea data-field="need.her" rows="2"></textarea>
+    </div>
+
+    <div class="card">
+      <p class="step-title">6. Clear the air <span class="min">(if needed)</span></p>
+      <p class="hint">“I’m sorry for…” or “I felt ___ when ___.”</p>
+      <label class="who">Him</label><textarea data-field="repair.him" rows="2"></textarea>
+      <label class="who">Her</label><textarea data-field="repair.her" rows="2"></textarea>
+      <label class="who">Bigger issue to talk through at a set time? Topic and when</label>
+      <input type="text" data-field="bigTopic" placeholder="e.g. Budget — Saturday morning">
+    </div>
+
+    <div class="card">
+      <p class="step-title">7. Look ahead <span class="min">(1 min)</span></p>
+      <p class="hint">Something I’m looking forward to tomorrow, plus tomorrow’s plans.</p>
+      <label class="who">Him</label><textarea data-field="ahead.him" rows="2"></textarea>
+      <label class="who">Her</label><textarea data-field="ahead.her" rows="2"></textarea>
+      <label class="who">Plans</label><textarea data-field="plans" rows="2"></textarea>
+    </div>
+
+    <div class="card done-card" id="doneCard">
+      <p class="step-title">8. Close</p>
+      <p class="hint">A prayer, a hug, or “I love you.”</p>
+      <label class="check"><input type="checkbox" data-field="closed"> We finished today’s check-in</label>
+    </div>
+    <div class="saved" id="savedNote"></div>
+  </section>
+
+  <!-- CALENDAR VIEW -->
+  <section id="view-calendar" class="view">
+    <div class="stats">
+      <div class="stat"><div class="num" id="statStreak">0</div><div class="lbl">Day streak</div></div>
+      <div class="stat"><div class="num" id="statBest">0</div><div class="lbl">Best streak</div></div>
+      <div class="stat"><div class="num" id="statTotal">0</div><div class="lbl">Check-ins</div></div>
+    </div>
+
+    <div class="card">
+      <div class="cal-head">
+        <button class="icon-btn" id="prevMonth" aria-label="Previous month">‹</button>
+        <h2 id="monthLabel"></h2>
+        <button class="icon-btn" id="nextMonth" aria-label="Next month">›</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="legend">
+        <span style="--c: var(--done)">Finished</span>
+        <span style="--c: var(--plum-soft)">Started</span>
+        <span style="--c: #fff; outline:1px solid #ddd">No entry</span>
+      </div>
+    </div>
+
+    <div class="card review" id="reviewCard" hidden>
+      <div id="reviewBody"></div>
+      <div class="btn-row">
+        <button class="btn" id="editDayBtn">Edit this day</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS / BACKUP VIEW -->
+  <section id="view-more" class="view">
+    <div class="card">
+      <p class="step-title">About</p>
+      <p style="margin:6px 0 0">Your answers are saved only on this phone, in this browser. Nothing is sent anywhere.
+      Back up now and then so you don’t lose your history if you clear your browser or change phones.</p>
+    </div>
+    <div class="card">
+      <p class="step-title">Backup</p>
+      <div class="btn-row">
+        <button class="btn" id="exportBtn">Download backup</button>
+        <button class="btn ghost" id="importBtn">Restore from backup</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </div>
+    <div class="card">
+      <p class="step-title">Install on your phone</p>
+      <p style="margin:6px 0 0"><b>iPhone:</b> open in Safari, tap Share, then “Add to Home Screen.”<br>
+      <b>Android:</b> open in Chrome, tap the ⋮ menu, then “Install app” or “Add to Home screen.”</p>
+    </div>
+    <div class="card">
+      <p class="step-title">Clear all data</p>
+      <p class="hint">Deletes every saved check-in on this device.</p>
+      <button class="btn danger" id="clearBtn">Delete all check-ins</button>
+    </div>
+  </section>
+
+  <footer class="app-foot">
+    Parden Web Apps ·
+    <a href="mailto:jdparden@gmail.com?subject=Daily%20Couples%20Check-In">Email</a> ·
+    <a href="https://venmo.com/u/James-Parden" target="_blank" rel="noopener">Donate via Venmo</a>
+  </footer>
+</main>
+
+<nav class="tabs">
+  <button data-view="checkin" class="on"><span class="ic">✎</span>Check-In</button>
+  <button data-view="calendar"><span class="ic">▦</span>Calendar</button>
+  <button data-view="more"><span class="ic">⋯</span>More</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const KEY = 'dailyCouplesCheckin.v1';
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+  // ---------- storage ----------
+  function loadAll() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
+    catch { return {}; }
+  }
+  let data = loadAll();
+  function saveAll() {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); return true; }
+    catch { toast('Could not save on this device'); return false; }
+  }
+
+  // ---------- dates ----------
+  const pad = n => String(n).padStart(2, '0');
+  const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const fromKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+  const todayKey = () => keyOf(new Date());
+  const addDays = (k, n) => { const d = fromKey(k); d.setDate(d.getDate() + n); return keyOf(d); };
+  const longDate = k => fromKey(k).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+  // ---------- entry helpers ----------
+  const get = (obj, path) => path.split('.').reduce((o, p) => (o == null ? undefined : o[p]), obj);
+  function set(obj, path, val) {
+    const parts = path.split('.');
+    let o = obj;
+    for (let i = 0; i < parts.length - 1; i++) o = (o[parts[i]] ??= {});
+    o[parts[parts.length - 1]] = val;
+  }
+  function hasContent(entry) {
+    if (!entry) return false;
+    const walk = v => {
+      if (v == null || v === false || v === '') return false;
+      if (typeof v === 'object') return Object.entries(v).some(([k, x]) => k !== 'updated' && walk(x));
+      return true;
+    };
+    return walk(entry);
+  }
+  const status = k => {
+    const e = data[k];
+    if (e && e.closed) return 'complete';
+    if (hasContent(e)) return 'partial';
+    return 'none';
+  };
+
+  // ---------- view switching ----------
+  const views = { checkin: 'view-checkin', calendar: 'view-calendar', more: 'view-more' };
+  function show(name) {
+    Object.entries(views).forEach(([n, id]) => document.getElementById(id).classList.toggle('active', n === name));
+    document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.view === name));
+    if (name === 'calendar') renderCalendar();
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.view === 'checkin' && current !== todayKey() && !editingFromCalendar) current = todayKey();
+    editingFromCalendar = false;
+    if (b.dataset.view === 'checkin') loadForm();
+    show(b.dataset.view);
+  }));
+
+  // ---------- check-in form ----------
+  let current = todayKey();
+  let editingFromCalendar = false;
+
+  // rating pills
+  const ratingDefs = [
+    ['day.him', 'Him — my day'], ['connected.him', 'Him — how connected I feel'],
+    ['day.her', 'Her — my day'], ['connected.her', 'Her — how connected I feel'],
+  ];
+  const ratingsEl = document.getElementById('ratings');
+  ratingDefs.forEach(([field, label]) => {
+    const row = document.createElement('div');
+    row.className = 'rating-row';
+    row.innerHTML = `<div class="rlabel">${label}</div><div class="pills" data-rating="${field}"></div>`;
+    const pills = row.querySelector('.pills');
+    for (let i = 1; i <= 10; i++) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = i; b.dataset.val = i;
+      b.addEventListener('click', () => {
+        const entry = data[current] ??= {};
+        const now = get(entry, field);
+        set(entry, field, now === i ? null : i); // tap again to clear
+        commit();
+        paintRatings();
+      });
+      pills.appendChild(b);
+    }
+    ratingsEl.appendChild(row);
+  });
+  function paintRatings() {
+    const entry = data[current] || {};
+    document.querySelectorAll('.pills').forEach(p => {
+      const v = get(entry, p.dataset.rating);
+      p.querySelectorAll('button').forEach(b => b.classList.toggle('on', Number(b.dataset.val) === v));
+    });
+  }
+
+  const fields = document.querySelectorAll('#view-checkin [data-field]');
+  function loadForm() {
+    const entry = data[current] || {};
+    fields.forEach(el => {
+      const v = get(entry, el.dataset.field);
+      if (el.type === 'checkbox') el.checked = !!v;
+      else el.value = v || '';
+    });
+    paintRatings();
+    const t = todayKey();
+    const label = current === t ? 'Today' : current === addDays(t, -1) ? 'Yesterday' : fromKey(current).toLocaleDateString(undefined, { weekday: 'long' });
+    document.getElementById('dateLabel').innerHTML =
+      `${label}<small>${fromKey(current).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}</small>`;
+    document.getElementById('nextDay').disabled = current >= t;
+    paintDone();
+    const e = data[current];
+    document.getElementById('savedNote').textContent = e && e.updated
+      ? 'Saved ' + new Date(e.updated).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+      : 'Answers save automatically';
+  }
+  function paintDone() {
+    document.getElementById('doneCard').classList.toggle('complete', !!(data[current] && data[current].closed));
+  }
+  function commit() {
+    const entry = data[current];
+    if (entry) {
+      if (hasContent(entry)) entry.updated = Date.now();
+      else delete data[current];
+    }
+    if (saveAll()) {
+      const e = data[current];
+      document.getElementById('savedNote').textContent = e ? 'Saved' : 'Answers save automatically';
+    }
+  }
+  let typingTimer;
+  fields.forEach(el => {
+    const handler = () => {
+      const entry = data[current] ??= {};
+      const v = el.type === 'checkbox' ? el.checked : el.value;
+      set(entry, el.dataset.field, v);
+      if (el.type === 'checkbox') {
+        commit(); paintDone();
+        if (el.dataset.field === 'closed' && el.checked) toast(streakMessage());
+      } else {
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(commit, 350);
+      }
+    };
+    el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', handler);
+  });
+  window.addEventListener('pagehide', () => { clearTimeout(typingTimer); commit(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(typingTimer); commit(); } });
+
+  document.getElementById('prevDay').addEventListener('click', () => { commit(); current = addDays(current, -1); loadForm(); });
+  document.getElementById('nextDay').addEventListener('click', () => {
+    if (current >= todayKey()) return;
+    commit(); current = addDays(current, 1); loadForm();
+  });
+
+  // ---------- streaks ----------
+  function streaks() {
+    const done = Object.keys(data).filter(k => data[k] && data[k].closed).sort();
+    let best = 0, run = 0, prev = null;
+    done.forEach(k => {
+      run = prev && addDays(prev, 1) === k ? run + 1 : 1;
+      best = Math.max(best, run);
+      prev = k;
+    });
+    // current streak: ends today, or yesterday if today isn't finished yet
+    let cur = 0;
+    let k = todayKey();
+    if (!(data[k] && data[k].closed)) k = addDays(k, -1);
+    while (data[k] && data[k].closed) { cur++; k = addDays(k, -1); }
+    return { cur, best, total: done.length };
+  }
+  function streakMessage() {
+    const { cur } = streaks();
+    return cur > 1 ? `Check-in done — ${cur} days in a row` : 'Check-in done — nice work';
+  }
+
+  // ---------- calendar ----------
+  let calY = new Date().getFullYear(), calM = new Date().getMonth();
+  let selected = null;
+  function renderCalendar() {
+    const s = streaks();
+    document.getElementById('statStreak').textContent = s.cur;
+    document.getElementById('statBest').textContent = s.best;
+    document.getElementById('statTotal').textContent = s.total;
+
+    document.getElementById('monthLabel').textContent = `${MONTHS[calM]} ${calY}`;
+    const now = new Date();
+    document.getElementById('nextMonth').disabled = calY > now.getFullYear() || (calY === now.getFullYear() && calM >= now.getMonth());
+
+    const grid = document.getElementById('calGrid');
+    grid.innerHTML = '';
+    DOW.forEach(d => { const h = document.createElement('div'); h.className = 'cal-dow'; h.textContent = d; grid.appendChild(h); });
+    const first = new Date(calY, calM, 1).getDay();
+    const days = new Date(calY, calM + 1, 0).getDate();
+    for (let i = 0; i < first; i++) { const b = document.createElement('div'); b.className = 'cal-day blank'; grid.appendChild(b); }
+    const t = todayKey();
+    for (let d = 1; d <= days; d++) {
+      const k = `${calY}-${pad(calM + 1)}-${pad(d)}`;
+      const b = document.createElement('button');
+      b.className = 'cal-day';
+      b.textContent = d;
+      if (k > t) { b.classList.add('future'); b.disabled = true; }
+      else {
+        const st = status(k);
+        if (st !== 'none') b.classList.add(st);
+        b.addEventListener('click', () => {
+          selected = k;
+          renderCalendar();
+          document.getElementById('reviewCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+      if (k === t) b.classList.add('today');
+      if (k === selected) b.classList.add('selected');
+      b.setAttribute('aria-label', longDate(k));
+      grid.appendChild(b);
+    }
+    renderReview();
+  }
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function renderReview() {
+    const card = document.getElementById('reviewCard');
+    if (!selected) { card.hidden = true; return; }
+    card.hidden = false;
+    const e = data[selected];
+    const body = document.getElementById('reviewBody');
+    const ans = (who, v) => `<p class="ans"><b>${who}:</b> ${v || v === 0 ? esc(v) : '<span class="empty">—</span>'}</p>`;
+    const pair = (title, path) => `<h3>${title}</h3>${ans('Him', get(e, path + '.him'))}${ans('Her', get(e, path + '.her'))}`;
+    if (!hasContent(e)) {
+      body.innerHTML = `<h3>${longDate(selected)}</h3><p class="empty">No check-in saved for this day.</p>`;
+      document.getElementById('editDayBtn').textContent = 'Fill in this day';
+      return;
+    }
+    document.getElementById('editDayBtn').textContent = 'Edit this day';
+    const rate = who => {
+      const d = get(e, 'day.' + who), c = get(e, 'connected.' + who);
+      return `Day ${d ?? '–'}/10 · Connected ${c ?? '–'}/10`;
+    };
+    body.innerHTML =
+      `<h3 style="font-size:1.05rem">${longDate(selected)} ${e.closed ? '<span style="color:var(--done)">✓ Finished</span>' : '<span style="color:var(--muted);font-weight:400">(started)</span>'}</h3>` +
+      pair('Appreciation', 'appreciation') +
+      `<h3>Temperature</h3>${ans('Him', rate('him'))}${ans('Her', rate('her'))}` +
+      pair('High', 'high') + pair('Low', 'low') +
+      pair('One small need', 'need') + pair('Clear the air', 'repair') +
+      (e.bigTopic ? `<h3>Bigger issue to talk through</h3><p class="ans">${esc(e.bigTopic)}</p>` : '') +
+      pair('Looking forward to', 'ahead') +
+      (e.plans ? `<h3>Plans</h3><p class="ans">${esc(e.plans)}</p>` : '');
+  }
+  document.getElementById('editDayBtn').addEventListener('click', () => {
+    if (!selected) return;
+    current = selected; editingFromCalendar = true;
+    loadForm(); show('checkin');
+  });
+  document.getElementById('prevMonth').addEventListener('click', () => { calM--; if (calM < 0) { calM = 11; calY--; } selected = null; renderCalendar(); });
+  document.getElementById('nextMonth').addEventListener('click', () => { calM++; if (calM > 11) { calM = 0; calY++; } selected = null; renderCalendar(); });
+
+  // ---------- backup ----------
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ app: 'daily-couples-checkin', version: 1, exported: new Date().toISOString(), entries: data }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `couples-checkin-backup-${todayKey()}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  const importFile = document.getElementById('importFile');
+  document.getElementById('importBtn').addEventListener('click', () => importFile.click());
+  importFile.addEventListener('change', async () => {
+    const f = importFile.files[0];
+    if (!f) return;
+    try {
+      const parsed = JSON.parse(await f.text());
+      const entries = parsed.entries || parsed;
+      if (typeof entries !== 'object' || Array.isArray(entries)) throw new Error();
+      const n = Object.keys(entries).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).length;
+      if (!confirm(`Restore ${n} day(s) from this backup? Days in the backup will replace the same days on this phone.`)) return;
+      Object.entries(entries).forEach(([k, v]) => { if (/^\d{4}-\d{2}-\d{2}$/.test(k)) data[k] = v; });
+      saveAll(); loadForm(); toast(`Restored ${n} day(s)`);
+    } catch { toast('That file is not a valid backup'); }
+    importFile.value = '';
+  });
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    if (!confirm('Delete every saved check-in on this phone? This cannot be undone.')) return;
+    data = {}; saveAll(); loadForm(); toast('All check-ins deleted');
+  });
+
+  // ---------- toast ----------
+  let toastTimer;
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // roll over to the new day if the app stays open past midnight
+  let lastToday = todayKey();
+  setInterval(() => {
+    const t = todayKey();
+    if (t !== lastToday) { if (current === lastToday) { current = t; loadForm(); } lastToday = t; }
+  }, 60000);
+
+  loadForm();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+})();
+</script>
+</body>
+</html>
