@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Couples Check-In</title>
+<meta name="description" content="A 10–15 minute daily check-in for couples, with a calendar to look back on past days.">
+<meta name="theme-color" content="#7a3b52">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Check-In">
+<script>
+  // Hide content before first paint if a PIN is set
+  try { if (localStorage.getItem('dailyCouplesCheckin.pin')) document.documentElement.classList.add('locked'); } catch (e) {}
+</script>
+<style>
+/*@@CSS@@*/</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Daily Couples Check-In</h1>
+  <div class="sub">10–15 minutes together, phones down, face to face</div>
+</header>
+
+<main>
+  <!-- CHECK-IN VIEW -->
+  <section id="view-checkin" class="view active">
+    <div class="date-bar">
+      <button class="icon-btn" id="prevDay" aria-label="Previous day">‹</button>
+      <div class="date-label" id="dateLabel"></div>
+      <button class="icon-btn" id="nextDay" aria-label="Next day">›</button>
+    </div>
+
+    <div class="rules">
+      <b>Ground rules:</b> Listen first and say back what you heard; no fixing unless asked.
+      Use “I” statements, not “you always.” Either of you can say “pause.”
+      Showing up daily matters more than going deep.
+    </div>
+
+    <div class="card">
+      <p class="step-title">1. Settle in <span class="min">(1 min)</span></p>
+      <div class="settle">
+        <label class="check"><input type="checkbox" data-field="settled"> Phones away, facing each other, one breath together</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="step-title">2. Appreciation <span class="min">(2 min)</span></p>
+      <p class="hint">One specific thing I appreciated about you today.</p>
+      <label class="who">Him</label><textarea data-field="appreciation.him" rows="2"></textarea>
+      <label class="who">Her</label><textarea data-field="appreciation.her" rows="2"></textarea>
+    </div>
+
+    <div class="card">
+      <p class="step-title">3. Temperature <span class="min">(2 min)</span></p>
+      <p class="hint">Rate 1–10. Just share the numbers — no fixing.</p>
+      <div id="ratings"></div>
+    </div>
+
+    <div class="card">
+      <p class="step-title">4. Highs and lows <span class="min">(3–4 min)</span></p>
+      <p class="hint">My high today, and my low or stress. Listener reflects back what they heard.</p>
+      <label class="who">Him — high</label><textarea data-field="high.him" rows="2"></textarea>
+      <label class="who">Him — low</label><textarea data-field="low.him" rows="2"></textarea>
+      <label class="who">Her — high</label><textarea data-field="high.her" rows="2"></textarea>
+      <label class="who">Her — low</label><textarea data-field="low.her" rows="2"></textarea>
+    </div>
+
+    <div class="card">
+      <p class="step-title">5. One small need <span class="min">(2 min)</span></p>
+      <p class="hint">One thing that would help me tomorrow is…</p>
+      <label class="who">Him</label><textarea data-field="need.him" rows="2"></textarea>
+      <label class="who">Her</label><textarea data-field="need.her" rows="2"></textarea>
+    </div>
+
+    <div class="card">
+      <p class="step-title">6. Clear the air <span class="min">(if needed)</span></p>
+      <p class="hint">“I’m sorry for…” or “I felt ___ when ___.”</p>
+      <label class="who">Him</label><textarea data-field="repair.him" rows="2"></textarea>
+      <label class="who">Her</label><textarea data-field="repair.her" rows="2"></textarea>
+      <label class="who">Bigger issue to talk through at a set time? Topic and when</label>
+      <input type="text" data-field="bigTopic" placeholder="e.g. Budget — Saturday morning">
+    </div>
+
+    <div class="card">
+      <p class="step-title">7. Look ahead <span class="min">(1 min)</span></p>
+      <p class="hint">Something I’m looking forward to tomorrow, plus tomorrow’s plans.</p>
+      <label class="who">Him</label><textarea data-field="ahead.him" rows="2"></textarea>
+      <label class="who">Her</label><textarea data-field="ahead.her" rows="2"></textarea>
+      <label class="who">Plans</label><textarea data-field="plans" rows="2"></textarea>
+    </div>
+
+    <div class="card done-card" id="doneCard">
+      <p class="step-title">8. Close</p>
+      <p class="hint">A prayer, a hug, or “I love you.”</p>
+      <label class="check"><input type="checkbox" data-field="closed"> We finished today’s check-in</label>
+    </div>
+    <div class="saved" id="savedNote"></div>
+  </section>
+
+  <!-- CALENDAR VIEW -->
+  <section id="view-calendar" class="view">
+    <div class="stats">
+      <div class="stat"><div class="num" id="statStreak">0</div><div class="lbl">Day streak</div></div>
+      <div class="stat"><div class="num" id="statBest">0</div><div class="lbl">Best streak</div></div>
+      <div class="stat"><div class="num" id="statTotal">0</div><div class="lbl">Check-ins</div></div>
+    </div>
+
+    <div class="card">
+      <div class="cal-head">
+        <button class="icon-btn" id="prevMonth" aria-label="Previous month">‹</button>
+        <h2 id="monthLabel"></h2>
+        <button class="icon-btn" id="nextMonth" aria-label="Next month">›</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="legend">
+        <span style="--c: var(--done)">Finished</span>
+        <span style="--c: var(--plum-soft)">Started</span>
+        <span style="--c: #fff; outline:1px solid #ddd">No entry</span>
+      </div>
+    </div>
+
+    <div class="card review" id="reviewCard" hidden>
+      <div id="reviewBody"></div>
+      <div class="btn-row">
+        <button class="btn" id="editDayBtn">Edit this day</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS / BACKUP VIEW -->
+  <section id="view-more" class="view">
+    <div class="card">
+      <p class="step-title">About</p>
+      <p style="margin:6px 0 0">Your answers are saved only on this phone, in this browser. Nothing is sent anywhere.
+      Back up now and then so you don’t lose your history if you clear your browser or change phones.</p>
+    </div>
+    <div class="card">
+      <p class="step-title">PIN lock</p>
+      <p class="hint" id="pinStatus">Off. Set a 4-digit PIN so the app asks for it every time it’s opened.</p>
+      <div id="pinOffControls" class="btn-row">
+        <button class="btn" id="setPinBtn">Set a PIN</button>
+      </div>
+      <div id="pinOnControls" hidden>
+        <label class="who" for="lockAfter" style="margin-top:4px">Lock again after leaving the app for</label>
+        <select class="inline" id="lockAfter">
+          <option value="0">Right away</option>
+          <option value="60000">1 minute</option>
+          <option value="300000">5 minutes</option>
+          <option value="900000">15 minutes</option>
+        </select>
+        <div class="btn-row">
+          <button class="btn" id="lockNowBtn">Lock now</button>
+          <button class="btn ghost" id="changePinBtn">Change PIN</button>
+          <button class="btn danger" id="removePinBtn">Turn off PIN</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <p class="step-title">Backup</p>
+      <div class="btn-row">
+        <button class="btn" id="exportBtn">Download backup</button>
+        <button class="btn ghost" id="importBtn">Restore from backup</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </div>
+    <div class="card">
+      <p class="step-title">Install on your phone</p>
+      <p style="margin:6px 0 0"><b>iPhone:</b> open in Safari, tap Share, then “Add to Home Screen.”<br>
+      <b>Android:</b> open in Chrome, tap the ⋮ menu, then “Install app” or “Add to Home screen.”</p>
+    </div>
+    <div class="card">
+      <p class="step-title">Clear all data</p>
+      <p class="hint">Deletes every saved check-in on this device.</p>
+      <button class="btn danger" id="clearBtn">Delete all check-ins</button>
+    </div>
+  </section>
+
+  <footer class="app-foot">
+    Parden Web Apps ·
+    <a href="mailto:jdparden@gmail.com?subject=Daily%20Couples%20Check-In">Email</a> ·
+    <a href="https://venmo.com/u/James-Parden" target="_blank" rel="noopener">Donate via Venmo</a>
+  </footer>
+</main>
+
+<nav class="tabs">
+  <button data-view="checkin" class="on"><span class="ic">✎</span>Check-In</button>
+  <button data-view="calendar"><span class="ic">▦</span>Calendar</button>
+  <button data-view="more"><span class="ic">⋯</span>More</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<div class="lock" id="lock" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <img src="icons/icon-192.png" alt="">
+  <h2 id="lockTitle">Enter PIN</h2>
+  <div class="lock-msg" id="lockMsg"></div>
+  <div class="dots" id="dots"><span></span><span></span><span></span><span></span></div>
+  <div class="keypad" id="keypad"></div>
+  <div class="lock-links">
+    <button id="lockCancel" hidden>Cancel</button>
+    <button id="lockForgot">Forgot PIN?</button>
+  </div>
+</div>
+
+<script>
+(() => {
+/*@@JS@@*/})();
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+/* Date bar, ground rules, rating buttons, checkboxes, the finished card */
+.date-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.date-bar .date-label {
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-align: center;
+  flex: 1;
+}
+.date-bar .date-label small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.icon-btn {
+  border: none;
+  background: var(--card);
+  color: var(--plum);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 1.3rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+.icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.rules {
+  background: var(--plum-soft);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+.rules b {
+  color: var(--plum-dark);
+}
+
+.settle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.settle p {
+  margin: 0;
+}
+
+.rating-row {
+  margin-bottom: 6px;
+}
+.rating-row .rlabel {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 6px 0 4px;
+}
+.pills {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+}
+.pills button {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px 0;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  color: var(--ink);
+}
+.pills button.on {
+  background: var(--plum);
+  color: #fff;
+  border-color: var(--plum);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  font-weight: 600;
+}
+.check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--plum);
+}
+
+.done-card {
+  border: 2px solid transparent;
+}
+.done-card.complete {
+  border-color: var(--done);
+  background: var(--done-soft);
+}
+.saved {
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 4px;
+  min-height: 1.2em;
+}

@@ -1,0 +1,30 @@
+/* Footer and toast */
+footer.app-foot {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 18px 10px 6px;
+}
+footer.app-foot a {
+  color: var(--plum);
+  text-decoration: none;
+  font-weight: 600;
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: #333;
+  color: #fff;
+  padding: 9px 16px;
+  border-radius: 20px;
+  font-size: 0.88rem;
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+  z-index: 20;
+}
+.toast.show {
+  opacity: 0.95;
+}

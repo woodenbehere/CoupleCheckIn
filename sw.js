@@ -1,5 +1,5 @@
 // Bump VERSION whenever you change index.html so phones pick up the update.
-const VERSION = 'checkin-v2';
+const VERSION = 'checkin-v3';
 const ASSETS = [
   './',
   './index.html',

@@ -1,0 +1,60 @@
+/* Colours, page, header */
+:root {
+  --plum: #7a3b52;
+  --plum-dark: #5e2c3f;
+  --plum-soft: #f3e7ec;
+  --ink: #222;
+  --muted: #666;
+  --line: #ddd;
+  --bg: #faf7f5;
+  --card: #fff;
+  --done: #3f7d58;
+  --done-soft: #dcefe3;
+  --radius: 14px;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.45;
+  padding-bottom: calc(72px + env(safe-area-inset-bottom));
+}
+header.top {
+  background: var(--plum);
+  color: #fff;
+  padding: calc(14px + env(safe-area-inset-top)) 18px 14px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+header.top h1 {
+  font-size: 1.2rem;
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+header.top .sub {
+  font-size: 0.85rem;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+main {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 14px 14px 24px;
+}
+.view {
+  display: none;
+}
+.view.active {
+  display: block;
+}
