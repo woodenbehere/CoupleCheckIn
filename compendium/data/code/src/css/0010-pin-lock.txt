@@ -1,0 +1,120 @@
+/* PIN lock screen and keypad */
+html.locked header.top,
+html.locked main,
+html.locked nav.tabs {
+  visibility: hidden;
+}
+.lock {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  background: var(--plum);
+  color: #fff;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: env(safe-area-inset-top) 20px env(safe-area-inset-bottom);
+  text-align: center;
+}
+.lock.open {
+  display: flex;
+}
+.lock img {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  margin-bottom: 14px;
+}
+.lock h2 {
+  margin: 0 0 4px;
+  font-size: 1.25rem;
+}
+.lock .lock-msg {
+  min-height: 1.4em;
+  font-size: 0.92rem;
+  opacity: 0.9;
+  margin-bottom: 18px;
+}
+.lock .lock-msg.err {
+  color: #ffd2dc;
+  font-weight: 600;
+  opacity: 1;
+}
+.dots {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.dots span {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+}
+.dots span.on {
+  background: #fff;
+}
+.dots.shake {
+  animation: shake 0.35s;
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-9px);
+  }
+  75% {
+    transform: translateX(9px);
+  }
+}
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 74px);
+  gap: 14px;
+}
+.keypad button {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font: inherit;
+  font-size: 1.6rem;
+  cursor: pointer;
+}
+.keypad button:active {
+  background: rgba(255, 255, 255, 0.3);
+}
+.keypad button.txt {
+  background: none;
+  font-size: 0.95rem;
+}
+.keypad button:disabled {
+  opacity: 0.35;
+}
+.lock .lock-links {
+  margin-top: 22px;
+  display: flex;
+  gap: 22px;
+}
+.lock .lock-links button {
+  background: none;
+  border: none;
+  color: #fff;
+  opacity: 0.85;
+  font: inherit;
+  font-size: 0.88rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+select.inline {
+  font: inherit;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+}

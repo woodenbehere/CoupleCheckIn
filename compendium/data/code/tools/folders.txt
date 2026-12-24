@@ -1,0 +1,7 @@
+{
+  "core": "Saved check-ins, dates and the helpers every other file uses",
+  "ui": "Switching tabs and the pop-up message",
+  "checkin": "The daily check-in form: the day being shown, the 1–10 buttons, saving as you type, the day arrows",
+  "calendar": "The Calendar tab: streaks, the month grid, and reviewing a past day",
+  "app": "Around the app: backup, the midnight rollover, the PIN lock and start-up"
+}

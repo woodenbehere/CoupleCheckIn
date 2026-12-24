@@ -1,0 +1,145 @@
+{
+ "parts": [
+  {
+   "id": "start",
+   "title": "Start here",
+   "icon": "📖",
+   "blurb": "What the app does, how the code is laid out, how it's built, and the JavaScript it uses.",
+   "items": [
+    {
+     "chapter": "welcome"
+    },
+    {
+     "chapter": "the-app"
+    },
+    {
+     "chapter": "code-layout"
+    },
+    {
+     "chapter": "build-and-tools"
+    },
+    {
+     "chapter": "javascript-primer"
+    },
+    {
+     "folder": "project"
+    }
+   ]
+  },
+  {
+   "id": "foundations",
+   "title": "Foundations",
+   "icon": "🧱",
+   "blurb": "What's saved for each day, and how a day is named and counted.",
+   "items": [
+    {
+     "chapter": "saved-data"
+    },
+    {
+     "chapter": "days-and-dates"
+    },
+    {
+     "folder": "core"
+    }
+   ]
+  },
+  {
+   "id": "worksheet",
+   "title": "The worksheet",
+   "icon": "✎",
+   "blurb": "The eight steps on the Check-In tab: the form, the 1–10 buttons, saving as you type, the day arrows.",
+   "items": [
+    {
+     "chapter": "the-worksheet"
+    },
+    {
+     "chapter": "saving-as-you-type"
+    },
+    {
+     "folder": "ui"
+    },
+    {
+     "folder": "checkin"
+    }
+   ]
+  },
+  {
+   "id": "calendar",
+   "title": "The calendar of past days",
+   "icon": "📅",
+   "blurb": "Streaks, the month grid, and opening a past day to read it or edit it.",
+   "items": [
+    {
+     "chapter": "the-calendar"
+    },
+    {
+     "chapter": "reviewing-and-editing"
+    },
+    {
+     "chapter": "streaks"
+    },
+    {
+     "folder": "calendar"
+    }
+   ]
+  },
+  {
+   "id": "around",
+   "title": "Around the app",
+   "icon": "🔒",
+   "blurb": "The PIN lock, backups, the midnight rollover, working offline and start-up.",
+   "items": [
+    {
+     "chapter": "pin-lock"
+    },
+    {
+     "chapter": "backup-and-offline"
+    },
+    {
+     "folder": "app"
+    }
+   ]
+  },
+  {
+   "id": "look",
+   "title": "The look",
+   "icon": "🎨",
+   "blurb": "The colours, the layout on a phone, and every stylesheet.",
+   "items": [
+    {
+     "chapter": "styles"
+    },
+    {
+     "folder": "css"
+    }
+   ]
+  }
+ ],
+ "appendix": [
+  {
+   "route": "examples",
+   "title": "Live examples",
+   "icon": "🧪"
+  },
+  {
+   "route": "issues",
+   "title": "Optimizations & corrections",
+   "icon": "🛠️"
+  },
+  {
+   "route": "index",
+   "title": "Index of every function",
+   "icon": "🔤"
+  },
+  {
+   "route": "gallery",
+   "title": "Screenshot gallery",
+   "icon": "🖼️"
+  },
+  {
+   "route": "status",
+   "title": "What's explained so far",
+   "icon": "✅"
+  }
+ ]
+}

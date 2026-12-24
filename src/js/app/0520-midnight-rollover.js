@@ -1,4 +1,5 @@
 /* Moving to the new day if the app stays open past midnight */
+// roll over to the new day if the app stays open past midnight
 let lastToday = todayKey();
 setInterval(() => {
   const t = todayKey();

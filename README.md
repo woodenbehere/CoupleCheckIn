@@ -6,6 +6,8 @@ Use it: https://woodenbehere.github.io/couplecheckin/
 
 Parden Web Apps
 
+**Code Compendium:** https://woodenbehere.github.io/couplecheckin/compendium/ explains every line of the code, with live examples you can edit and run. It installs as its own app (the hearts with a CC seal).
+
 ## Working on the code
 
 The app is one page, `index.html`, but that file is **built** from the sources in `src/`. Edit `src/`, never `index.html`.
@@ -22,6 +24,8 @@ src/
   types/app.d.ts           the shape of the saved data, for autocomplete
 tools/                     build, code map, version bump, smoke test
 CODEMAP.md                 every file and every function, with links (generated)
+compendium/                the Code Compendium app (built; its data is generated)
+docs/compendium/           the compendium's chapters and explanations (written by hand)
 ```
 
 The script files all run in order of their numbers, in one shared scope, exactly as if they were one script; the page wraps that script in one function, `(() => { … })();`, as the original did, so none of its names leak into the page. A function in `calendar/` can call one in `checkin/` with no imports. Numbers go up in tens, so a new file can slot in between two others.
@@ -47,6 +51,7 @@ Open the folder and accept the recommended extensions (Prettier and ESLint). The
 | `node tools/version.mjs` | Bump the version in `sw.js` and rebuild |
 | `node tools/codemap.mjs` | Refresh CODEMAP.md and the linter's list of names |
 | `npx eslint src/js` | Lint: undefined names, duplicate keys and the like |
+| `node tools/compendium.mjs` | Rebuild the Code Compendium (`--status` lists what needs explaining, `--check` for CI) |
 | `node tools/smoke.mjs` | Open the app at 344, 390 and 884 px in light and dark, fill in a day, seed made-up history, check the calendar, edit a past day, set and use a PIN |
 
 ### Releasing a change
@@ -54,7 +59,8 @@ Open the folder and accept the recommended extensions (Prettier and ESLint). The
 1. Edit `src/`.
 2. `node tools/version.mjs` (bumps `sw.js` and rebuilds).
 3. `node tools/codemap.mjs`, `npx eslint src/js`, `node tools/smoke.mjs`, and look at the screenshots in `smoke-out/`.
-4. Add a section to `CHANGELOG.md`, commit and push. GitHub runs the same checks on every push.
+4. Update the compendium: `node tools/compendium.mjs --status` lists explanations to review; see CLAUDE.md.
+5. Add a section to `CHANGELOG.md`, commit and push. GitHub runs the same checks on every push.
 
 ### Where to change things
 

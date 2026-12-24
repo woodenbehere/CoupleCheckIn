@@ -1,0 +1,50 @@
+/* Cards, step titles, hints and text boxes */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.step-title {
+  font-weight: 700;
+  font-size: 1.02rem;
+  margin: 0 0 2px;
+}
+.step-title .min {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.hint {
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-style: italic;
+  margin: 0 0 10px;
+}
+label.who {
+  display: block;
+  font-weight: 700;
+  color: var(--plum);
+  font-size: 0.85rem;
+  margin: 10px 0 4px;
+}
+textarea,
+input[type='text'] {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #fff;
+  resize: vertical;
+}
+textarea {
+  min-height: 52px;
+}
+textarea:focus,
+input[type='text']:focus {
+  outline: 2px solid var(--plum-soft);
+  border-color: var(--plum);
+}

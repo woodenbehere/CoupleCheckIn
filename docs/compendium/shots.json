@@ -1,0 +1,92 @@
+{
+ "390-light-1-today-empty": {
+  "caption": "Today's check-in on first open: the date bar, the ground rules and step 1 (iPhone)",
+  "files": [
+   "src/index.template",
+   "0020-",
+   "0030-",
+   "0040-",
+   "ui/0200"
+  ]
+ },
+ "390-light-2-today-filled": {
+  "caption": "Today filled in with made-up answers: ratings chosen and both ticks done; the finished card is green (iPhone)",
+  "files": [
+   "checkin/0300",
+   "checkin/0310",
+   "0040-"
+  ]
+ },
+ "390-light-3-calendar": {
+  "caption": "The Calendar tab with three weeks of made-up history: green finished days, pale started ones, today outlined (iPhone)",
+  "files": [
+   "calendar/0400",
+   "calendar/0410",
+   "0050-",
+   "0060-"
+  ]
+ },
+ "390-light-4-day-review": {
+  "caption": "A past day tapped: its answers shown under the calendar, with Edit this day (iPhone)",
+  "files": [
+   "calendar/0420",
+   "0060-"
+  ]
+ },
+ "390-light-5-editing-past-day": {
+  "caption": "Editing that past day after Edit this day: an apology added under Clear the air (iPhone)",
+  "files": [
+   "checkin/0310",
+   "calendar/0420",
+   "checkin/0320"
+  ]
+ },
+ "390-light-6-more": {
+  "caption": "The More tab: about, the PIN card, backup, install and delete all (iPhone)",
+  "files": [
+   "app/0500",
+   "app/0670",
+   "0070-"
+  ]
+ },
+ "390-light-7-pin": {
+  "caption": "The PIN pad after Lock now (iPhone)",
+  "files": [
+   "app/0600",
+   "app/0610",
+   "app/0620",
+   "app/0630",
+   "app/0640",
+   "app/0660",
+   "0010-"
+  ]
+ },
+ "884-light-1-today-empty": {
+  "caption": "Today's check-in on first open: the date bar, the ground rules and step 1 (Samsung unfolded)",
+  "files": []
+ },
+ "884-light-2-today-filled": {
+  "caption": "Today filled in with made-up answers: ratings chosen and both ticks done; the finished card is green (Samsung unfolded)",
+  "files": []
+ },
+ "884-light-3-calendar": {
+  "caption": "The Calendar tab with three weeks of made-up history: green finished days, pale started ones, today outlined (Samsung unfolded)",
+  "files": []
+ },
+ "884-light-4-day-review": {
+  "caption": "A past day tapped: its answers shown under the calendar, with Edit this day (Samsung unfolded)",
+  "files": []
+ },
+ "884-light-5-editing-past-day": {
+  "caption": "Editing that past day after Edit this day: an apology added under Clear the air (Samsung unfolded)",
+  "files": []
+ },
+ "884-light-6-more": {
+  "caption": "The More tab: about, the PIN card, backup, install and delete all (Samsung unfolded)",
+  "files": []
+ },
+ "884-light-7-pin": {
+  "caption": "The PIN pad after Lock now (Samsung unfolded)",
+  "files": []
+ }
+}

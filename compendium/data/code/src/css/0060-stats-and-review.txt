@@ -1,0 +1,43 @@
+/* Streak tiles and the day review */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.stat {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 12px 6px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.stat .num {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--plum);
+  line-height: 1.1;
+}
+.stat .lbl {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.review h3 {
+  margin: 14px 0 4px;
+  font-size: 0.95rem;
+}
+.review h3:first-child {
+  margin-top: 0;
+}
+.review .ans {
+  margin: 2px 0;
+  font-size: 0.92rem;
+}
+.review .ans b {
+  color: var(--plum);
+}
+.review .empty {
+  color: #aaa;
+  font-style: italic;
+}

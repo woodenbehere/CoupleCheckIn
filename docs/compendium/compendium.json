@@ -1,0 +1,123 @@
+{
+  "app": "Daily Couples Check-In",
+  "short": "Check-In CC",
+  "lede": "Every part of the app's code, explained: the eight-step worksheet that saves as you type, the calendar of past days you can reopen and edit, streaks, and the PIN lock, and every file of the rest.",
+  "searchExample": "loadForm, streaks, renderReview",
+  "version": "checkin-(v[\\d.]+)",
+  "credits": "Parden Web Apps 2026",
+  "email": "jdparden@gmail.com",
+  "venmo": "James-Parden",
+  "background": "#7a3b52",
+  "files": [
+    [
+      "src/index.template.html",
+      "html",
+      "The page the app is built into: head and all the markup"
+    ],
+    [
+      "src/css/*.css",
+      "css",
+      ""
+    ],
+    [
+      "sw.js",
+      "js",
+      "The service worker: works offline, and picks up new versions"
+    ],
+    [
+      "manifest.json",
+      "json",
+      "The web app manifest: name, colours and icons for installing"
+    ],
+    [
+      "src/types/app.d.ts",
+      "js",
+      "Shapes of the saved data, for the editor"
+    ],
+    [
+      "tools/build.mjs",
+      "js",
+      "Builds index.html (and the standalone copies) from src/"
+    ],
+    [
+      "tools/version.mjs",
+      "js",
+      "Bumps the version"
+    ],
+    [
+      "tools/codemap.mjs",
+      "js",
+      "Writes CODEMAP.md and the list of global names"
+    ],
+    [
+      "tools/smoke.mjs",
+      "js",
+      "The smoke test: walks through the app in a real browser"
+    ],
+    [
+      "tools/compendium.mjs",
+      "js",
+      "Builds this compendium"
+    ],
+    [
+      "tools/tries.mjs",
+      "js",
+      "Finds the app code each live example needs"
+    ],
+    [
+      "tools/try-check.js",
+      "js",
+      "Runs every live example in a real browser"
+    ],
+    [
+      "tools/compendium-shots.py",
+      "py",
+      "Copies the smoke test's screenshots into the compendium"
+    ],
+    [
+      "eslint.config.mjs",
+      "js",
+      "Linter settings"
+    ],
+    [
+      "package.json",
+      "json",
+      "Scripts and development packages"
+    ],
+    [
+      ".github/workflows/check.yml",
+      "yml",
+      "The GitHub check run on every push"
+    ],
+    [
+      "tools/folders.json",
+      "json",
+      "One line about each src/js folder, for CODEMAP.md"
+    ],
+    [
+      ".prettierrc.json",
+      "json",
+      "How Prettier formats the code"
+    ],
+    [
+      "jsconfig.json",
+      "json",
+      "Tells VS Code how to read the code, for autocomplete"
+    ],
+    [
+      ".vscode/tasks.json",
+      "json",
+      "The build and check tasks in VS Code"
+    ],
+    [
+      ".vscode/settings.json",
+      "json",
+      "VS Code settings for this folder"
+    ],
+    [
+      ".vscode/extensions.json",
+      "json",
+      "The VS Code extensions this project recommends"
+    ]
+  ]
+}

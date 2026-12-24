@@ -1,5 +1,5 @@
 // Bump VERSION whenever you change index.html so phones pick up the update.
-const VERSION = 'checkin-v3';
+const VERSION = 'checkin-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -26,6 +26,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  // The Code Compendium next door (compendium/) has its own service worker: leave its requests alone.
+  if (req.url.startsWith(new URL('compendium/', self.registration.scope).href)) return;
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req)

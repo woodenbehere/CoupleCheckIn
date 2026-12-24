@@ -2,6 +2,11 @@
 
 Newest first. Each version matches the cache name in sw.js.
 
+## v4 — 2026-12-24
+
+- The **Code Compendium** (`compendium/`): every line of the app explained, in 6 parts and 15 chapters, with 12 live examples you can edit and run, screenshots made with made-up sample entries, search, and a review list of 13 things that could be better (none changed yet). It installs as its own app, with a CC seal on the hearts.
+- The app's service worker leaves the compendium to its own service worker. The built app is otherwise unchanged.
+
 ## v3 — 2026-12-24
 
 - The code is now organised for VS Code: 22 script files and 8 style files in `src/`, built into `index.html` by `tools/build.mjs`, with a code map, lint, a smoke test at three widths in light and dark, and a GitHub check on every push.

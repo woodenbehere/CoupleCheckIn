@@ -8,5 +8,3 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
-
-// roll over to the new day if the app stays open past midnight
