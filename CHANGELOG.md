@@ -2,6 +2,10 @@
 
 Newest first. Each version matches the cache name in sw.js.
 
+## v5 — 2026-12-27
+
+- An update to this app no longer clears the other Parden apps' offline copies. All the apps share one address (woodenbehere.github.io) and so one set of caches; the service worker now clears only this app's own old caches.
+
 ## v4 — 2026-12-24
 
 - The **Code Compendium** (`compendium/`): every line of the app explained, in 6 parts and 15 chapters, with 12 live examples you can edit and run, screenshots made with made-up sample entries, search, and a review list of 13 things that could be better (none changed yet). It installs as its own app, with a CC seal on the hearts.

@@ -1,5 +1,8 @@
 // Bump VERSION whenever you change index.html so phones pick up the update.
-const VERSION = 'checkin-v4';
+const VERSION = 'checkin-v5';
+/* All the Parden Web Apps share one address (woodenbehere.github.io), so they share one set of caches:
+   clear only this app's own old caches, never another app's (or a compendium's). */
+const OWN_CACHE = k => k.startsWith('checkin-v');
 const ASSETS = [
   './',
   './index.html',
@@ -17,7 +20,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => OWN_CACHE(k) && k !== VERSION).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
